@@ -12,15 +12,21 @@ class RequiredMetadataRule implements ValidationRule
 
     public function validate(Document $document) : ValidationResult {
         $keys = array_diff($this->requiredFields, array_keys($document->getMetadata()));
-        // TODO: Check only the required fields for emptynes
-        $hasEmptyValues = array_filter($document->getMetadata(), function($value) {
-            return is_null($value) || (is_string($value) && ($value === '' || ctype_space($value)));
-        });
+
+        $hasEmptyValues = array_filter($document->getMetadata(), function($value, $key) {
+            if(in_array($key, $this->requiredFields)){
+                return is_null($value) || (is_string($value) && ($value === '' || ctype_space($value)));
+            }
+        }, ARRAY_FILTER_USE_BOTH);
 
         $isValid = count($keys) == 0 && count($hasEmptyValues) == 0 ? true : false;
-        $arrayKeys = $hasEmptyValues ? implode(', ', array_keys($hasEmptyValues)) : implode(', ', $keys);
 
-        $message = "The metadata has missing fields: $arrayKeys";
+        $emptyFields = implode(', ', array_keys($hasEmptyValues));
+        $missingFields = implode(', ', $keys);
+
+        $fieldsResultString = strlen($emptyFields) ? implode(', ', [$emptyFields, $missingFields]) : $missingFields;
+
+        $message = "The metadata has missing fields: $fieldsResultString";
         $errorMessages = ! $isValid ? [$message] : [];
 
         return new ValidationResult($errorMessages);

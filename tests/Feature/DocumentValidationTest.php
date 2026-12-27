@@ -141,7 +141,7 @@ it('it validates correctly when provided prohibited words are in mixed case', fu
     expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
 });
 
-it('can indetify prohibited words when punctuation is attached to them and validate accordingly', function(){
+it('can indetify prohibited words when punctuation is attached to them and validate accordingly', function () {
     $document = new Document(1, 2, 'This text contains bad! words, are those words really that bad? bad:', ['author' => 'User']);
 
     $rule = new ProhibitedWordsRule(['bad']);
@@ -165,7 +165,57 @@ it('it treats empty field value as an error when validating document metadata us
     expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
 });
 
-it('it validates document metadata correctly using RequiredMetadataRule', function () {
+it('validates a document with metadata fields which are not required', function () {
+    $document = new Document(1, 2, 'This is the content for my file', ['name' => 'Test', 'published_at' => null, 'updated_at' => '']);
+
+    $rule = new RequiredMetadataRule(['author', 'date', 'sign']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeFalse();
+    expect($validationResult->errorMessages)->not()->toBeEmpty();
+});
+
+it('succefully validates a document with metadata fields which are not required', function () {
+    $document = new Document(1, 2, 'This is the content for my file', [
+        'name' => '0',
+        'published_at' => null,
+        'updated_at' => '',
+        'author' => 'User',
+        'date' => '2026-12-27',
+        'sign' => false,
+        'pages' => "0"
+    ]);
+
+    $rule = new RequiredMetadataRule(['author', 'date', 'sign', 'pages']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeTrue();
+    expect($validationResult->errorMessages)->toBeEmpty();
+});
+
+it('validates and properly list missing fields in error meesage array for a document which have missing and empty metadata fields', function(){
+     $document = new Document(1, 2, 'This is the content for my file', [
+        'name' => 'Test',
+        'published_at' => null,
+        'updated_at' => '',
+        'author' => 'User',
+        'date' => '2026-12-27',
+    ]);
+
+    $rule = new RequiredMetadataRule(['author', 'date', 'sign']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeFalse();
+    expect($validationResult->errorMessages)->not()->toBeEmpty();
+});
+
+it('validates document metadata correctly using RequiredMetadataRule', function () {
     $document = new Document(1, 2, 'This is the content for my file', [
         'author' => 'Test',
         'date' => '2023-01-01',
