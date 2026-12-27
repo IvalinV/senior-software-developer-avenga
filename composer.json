@@ -1,17 +1,20 @@
 {
-    "require-dev": {
-        "pestphp/pest": "^4.3"
-    },
-    "config": {
-        "allow-plugins": {
-            "pestphp/pest-plugin": true
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Tests\\": "tests/",
-            "Interfaces\\": "interfaces/",
-            "ValidationRules\\": "ValidationRules/"
-        }
+  "require-dev": {
+    "pestphp/pest": "^4.3"
+  },
+  "config": {
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
     }
+  },
+  "autoload": {
+    "psr-4": {
+      "Ivalin\\DocumentValidation\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Ivalin\\DocumentValidation\\Tests\\": "tests/"
+    }
+  }
 }

@@ -1,6 +1,6 @@
 <?php
 
-use Tests\TestCase;
+use Ivalin\DocumentValidation\Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------

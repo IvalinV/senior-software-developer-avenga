@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests;
+namespace Ivalin\DocumentValidation\Tests;
 
 use PHPUnit\Framework\TestCase as BaseTestCase;
 

@@ -1,36 +1,298 @@
 <?php
 
-require_once __DIR__ . '/../../Document.php';
-require_once __DIR__. '/../../ValidationRules/MaxSizeRule.php';
+use Ivalin\DocumentValidation\Document;
+use Ivalin\DocumentValidation\Validator;
+use Ivalin\DocumentValidation\ArrayTenantRuleProvider;
+use Ivalin\DocumentValidation\ValidationResult;
+use Ivalin\DocumentValidation\ValidationRules\MaxSizeRule;
+use Ivalin\DocumentValidation\ValidationRules\ProhibitedWordsRule;
+use Ivalin\DocumentValidation\ValidationRules\RequiredMetadataRule;
 
-it('can successfully validate document content size', function(){
+it('can successfully validate document content size using MaxSizeRule validation rule', function () {
     $document = $document = new Document(1, 2, 'This is the content for my file', ['author' => 'Test']);
 
-    $rule = new MaxSizeRule(100);
+    $rule = new MaxSizeRule(31);
 
-    $result = $rule->validate($document);
+    $validationResult = $rule->validate($document);
 
-    expect($result)->toBeArray();
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
 
-    expect($result)->toHaveKeys(['isValid', 'errorMessages']);
-
-    $messages = $result['errorMessages'];
-    
-    expect($messages)->toBeArray()->toBeEmpty();
+    expect($validationResult->isValid())->toBe(true);
+    expect($validationResult->errorMessages)->toBeArray()->toBeEmpty();
 });
 
-it('returns error messages when the validationfails', function(){
+it('returns error messages when the validation fails for size validation rule', function () {
     $document = $document = new Document(1, 2, 'This is test content for my file', ['author' => 'Test']);
 
     $rule = new MaxSizeRule(10);
 
-    $result = $rule->validate($document);
+    $validationResult = $rule->validate($document);
 
-    expect($result)->toBeArray();
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
 
-    expect($result)->toHaveKeys(['isValid', 'errorMessages']);
+it('can successfully validate document content size using ProhibitedWordsRule validation rule', function () {
+    $document = $document = new Document(1, 2, 'This is the content for my file', ['author' => 'Test']);
 
-    $messages = $result['errorMessages'];
-    
-    expect($messages)->toBeArray()->not()->toBeEmpty();
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(true);
+    expect($validationResult->errorMessages)->toBeArray()->toBeEmpty();
+});
+
+it('returns error messages when the validation fails for size prohibited words rule', function () {
+    $document = $document = new Document(1, 2, 'This is forbidden words content for my file', ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('can validate document content for prohibited words when the content contains prohibited words and tabs', function () {
+    $document = $document = new Document(1, 2, "This is forbidden\twords content    for my  file", ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('can validate document content for prohibited words when the content contains prohibited words and new lines are present', function () {
+    $document = $document = new Document(1, 2, "This\nis\nforbidden\nwordd\ncontent\nfor\nmy\nfile\ntest\nwords\nwords", ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('can validate document content for prohibited words when the content contains prohibited words are in uppercase', function () {
+    $document = $document = new Document(1, 2, 'This is FORBIDDEN WORDS content for my file', ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('can validate document content for prohibited words when the content contains prohibited words are in mixed case', function () {
+    $document = $document = new Document(1, 2, 'This is FoRbIdDeN wOrDs content for my file', ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('can validate document content for prohibited words when the content contains prohibited words to which separators are attached', function () {
+    $document = $document = new Document(1, 2, 'This is forbidden, words. Content for my file', ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['forbidden', 'words']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('it validates correctly when provided prohibited words are in uppercase', function () {
+    $document = $document = new Document(1, 2, 'This is forbidden, words. Content for my file', ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['FORBIDDEN', 'WORDS']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('it validates correctly when provided prohibited words are in mixed case', function () {
+    $document = new Document(1, 2, 'This is forbiden words content for my file', ['author' => 'Test']);
+
+    $rule = new ProhibitedWordsRule(['FoRbIdDeN', 'wOrDs']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBe(false);
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('can indetify prohibited words when punctuation is attached to them and validate accordingly', function(){
+    $document = new Document(1, 2, 'This text contains bad! words, are those words really that bad? bad:', ['author' => 'User']);
+
+    $rule = new ProhibitedWordsRule(['bad']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeFalse();
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('it treats empty field value as an error when validating document metadata using RequiredMetadataRule', function () {
+    $document = new Document(1, 2, 'This is the content for my file', ['author' => ' ', 'date' => null, 'sign' => '']);
+
+    $rule = new RequiredMetadataRule(['author', 'date', 'sign']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeFalse();
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('it validates document metadata correctly using RequiredMetadataRule', function () {
+    $document = new Document(1, 2, 'This is the content for my file', [
+        'author' => 'Test',
+        'date' => '2023-01-01',
+        'sign' => 'User'
+    ]);
+
+    $rule = new RequiredMetadataRule(['author', 'date', 'sign']);
+
+    $validationResult = $rule->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeTrue();
+    expect($validationResult->errorMessages)->toBeArray()->toBeEmpty();
+});
+
+it('throws an exception when an invalid rule is provided to the validator', function () {
+    $document = new Document(1, 2, 'This is the content for my file', ['author' => 'Test']);
+
+    $tenantRules = [
+        1 => [
+            new RequiredMetadataRule(['author', 'date', 'sign', 'title']),
+            new MaxSizeRule(10),
+        ],
+        2 => [
+            new RequiredMetadataRule(['author', 'date', 'sign']),
+            new ProhibitedWordsRule(['words', 'FORBIDDEN']),
+            new stdClass() // Invalid rule
+        ],
+    ];
+
+    $arrayTenantRuleProvider = new ArrayTenantRuleProvider($tenantRules);
+
+    $validator = new Validator($arrayTenantRuleProvider);
+
+    $validator->validate($document);
+})->throws(InvalidArgumentException::class, 'Invalid rule provided');
+
+it('validates properly using the correct tennat rules', function () {
+    $tennatId = 2;
+    $document = new Document(1, $tennatId, 'This is the content with forbidden, for my file and I love it. PS something else dssdad dsadadsad', ['author' => 'Test']);
+
+    $tenantRules = [
+        1 => [
+            new RequiredMetadataRule(['author', 'date', 'sign', 'title']),
+            new MaxSizeRule(10),
+        ],
+        2 => [
+            new RequiredMetadataRule(['author', 'date', 'sign']),
+            new ProhibitedWordsRule(['words', 'FORBIDDEN']),
+        ],
+    ];
+
+    $arrayTenantRuleProvider = new ArrayTenantRuleProvider($tenantRules);
+
+    $validator = new Validator($arrayTenantRuleProvider);
+    $validationResult = $validator->validate($document);
+
+    expect($tenantRules[$tennatId])->toBe($arrayTenantRuleProvider->rulesForTenant($document->getTenantId()));
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeFalse();
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+});
+
+it('aggregates errors from all rules for the document tenant', function () {
+    $document = new Document(1, 2, 'This is the content of forbidden words for my file', ['field' => 'Test']);
+
+    $tenantRules = [
+        2 => [
+            new RequiredMetadataRule(['author', 'date', 'sign']),
+            new ProhibitedWordsRule(['words', 'FORBIDDEN']),
+            new MaxSizeRule(10)
+        ],
+    ];
+
+    $arrayTenantRuleProvider = new ArrayTenantRuleProvider($tenantRules);
+
+    $validator = new Validator($arrayTenantRuleProvider);
+    $validationResult = $validator->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeFalse();
+    expect($validationResult->errorMessages)->toBeArray()->not()->toBeEmpty();
+    expect($validationResult->errorMessages)->toEqual([
+        'The metadata has missing fields: author, date, sign',
+        'The document contains prohibited words',
+        'Maximum size exceeded',
+    ]);
+});
+
+it('validate document using the rules for the given tenant', function () {
+    $document = new Document(1, 2, 'This is the content for my file', ['author' => 'Test', 'date' => '2023-01-01', 'sign' => 'John Doe']);
+
+    $tenantRules = [
+        2 => [
+            new RequiredMetadataRule(['author', 'date', 'sign']),
+            new ProhibitedWordsRule(['words', 'FORBIDDEN']),
+            new MaxSizeRule(100)
+        ],
+    ];
+
+    $arrayTenantRuleProvider = new ArrayTenantRuleProvider($tenantRules);
+
+    $validator = new Validator($arrayTenantRuleProvider);
+    $validationResult = $validator->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeTrue();
+    expect($validationResult->errorMessages)->toBeArray()->toBeEmpty();
+});
+
+it('return proper validation result when no tenant rules are defined for the document', function () {
+    $document = new Document(1, 3, 'This is the content for my file', ['author' => 'Test']);
+
+    $tenantRules = [
+        2 => [
+            new RequiredMetadataRule(['author', 'date', 'sign']),
+            new ProhibitedWordsRule(['words', 'FORBIDDEN']),
+            new MaxSizeRule(100)
+        ],
+    ];
+
+    $arrayTenantRuleProvider = new ArrayTenantRuleProvider($tenantRules);
+
+    $validator = new Validator($arrayTenantRuleProvider);
+    $validationResult = $validator->validate($document);
+
+    expect($validationResult)->toBeInstanceOf(ValidationResult::class);
+    expect($validationResult->isValid())->toBeTrue();
+    expect($validationResult->errorMessages)->toBeArray()->toBeEmpty();
 });
