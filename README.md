@@ -6,6 +6,9 @@
   - Fields with empty values(null, '', ' ') are treated as missing and fails validation.
   - Fields with empty values are added in the error message.
 
+### Max size
+  - The content count is measured by counting the characters using **mb_strlen**
+
 ## Architectural decisions
 
 ### Validation
@@ -16,7 +19,6 @@
 
  - Every rule implements the **Validation Rule** interface and it's method **validate** in which the actual validation is made and **Validation Result** is returned
  - Every rule takes the data required for the validation in it's contructor
- - Each one determines if the rule is passed and sets 2 integral variables: **isValid** and **errorMessages**
  - If the validation fails isValid is false and the errorMessages array contains the messages, if isValid is true the errorMessages array is empty
 
 ##### Validator
