@@ -37,3 +37,7 @@
 
 - TenantRule provider containing a sole method rulesForTenant and takes the tenant ID
 - ArrayTenantRuleProvider which takes an array of rules in the constructor, providing the tenant ID to the method it implements returns the set of rules for it
+
+### PHP Version
+
+- I've decided to use PHP 8.5 for the project in accordance of the security pacthes provided by the PHP core team for this version, further more it aligns with the brief's requirement for of using PHP 8.1+ that also allow me to use Pest 4.7.8 and it's requirement of PHP 8.3 which brings the readable syntax which will help better understanding the test suite
