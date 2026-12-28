@@ -40,4 +40,4 @@
 
 ### PHP Version
 
-- I've decided to use PHP 8.5 for the project in accordance of the security pacthes provided by the PHP core team for this version, further more it aligns with the brief's requirement for of using PHP 8.1+ that also allow me to use Pest 4.7.8 and it's requirement of PHP 8.3 which brings the readable syntax which will help better understanding the test suite
+- I've decided to use PHP 8.5 for the project in accordance of the security pacthes provided by the PHP core team for this version, further more it aligns with the brief's requirement for of using PHP 8.1+ that also allow me to use Pest 4.7.8 and it's requirement of PHP 8.3 or higher which brings the readable syntax which will help better understanding the test suite I have not verified the application on PHP 8.1
