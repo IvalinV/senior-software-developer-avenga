@@ -8,7 +8,7 @@ use Ivalin\DocumentValidation\ValidationResult;
 
 class RequiredMetadataRule implements ValidationRule
 {
-    function __construct(public array $requiredFields){}
+    function __construct(public readonly array $requiredFields){}
 
     public function validate(Document $document) : ValidationResult {
         $keys = array_diff($this->requiredFields, array_keys($document->getMetadata()));
@@ -24,7 +24,12 @@ class RequiredMetadataRule implements ValidationRule
         $emptyFields = implode(', ', array_keys($hasEmptyValues));
         $missingFields = implode(', ', $keys);
 
-        $fieldsResultString = strlen($emptyFields) ? implode(', ', [$emptyFields, $missingFields]) : $missingFields;
+        $fieldsArray = [$emptyFields, $missingFields];
+        $fieldsArray = array_filter($fieldsArray, function (string $value) {
+            return $value !== '';
+        });
+
+        $fieldsResultString = implode(', ', $fieldsArray);
 
         $message = "The metadata has missing fields: $fieldsResultString";
         $errorMessages = ! $isValid ? [$message] : [];

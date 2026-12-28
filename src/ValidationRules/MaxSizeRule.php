@@ -8,7 +8,7 @@ use Ivalin\DocumentValidation\ValidationResult;
 
 class MaxSizeRule implements ValidationRule
 {
-    public function __construct(public int $maxSize) {}
+    public function __construct(public readonly int $maxSize) {}
 
      function validate(Document $document): ValidationResult
     {
