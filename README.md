@@ -23,6 +23,9 @@
   - Matching is case-insensitive
   - The split is made on punctuation but does not cover all symbols such as: "$" and "+"
 
+### Required content
+  - Additonal rule created to demonstrate that a new rule is just a class and new rules can be added when need it
+
 ## Architectural decisions
 
 ### Validation
@@ -40,7 +43,9 @@
 - The Validator class get a **TenantRuleProvider** implementing class to which the list of rules is passed in the contstructor in the `validate` method it runs the `validate` method for each provided rule then it combine the validation information provided in one `ValidationResult` instance and returned it.
 - The use **TenenatRuleProvider** provides a level of obstraction, the **Validator** gets the rules and there is no need to know where the rules are coming from which makes it easy to swap it with a database implementation in the future
 - The **isValid** value needs to be the only source of truth that's why it's based on the `errorMessages` array: no messages means the document is valid the oposite means it is not
-- The code does not stop on error since the Validator's job is to run multiple validation rules and to aggregate their validation results if it stopes on error the user will need to run validation then fix the error from one of the rules then run it again which is time consuming
+- The code does not stop on error since the Validator's job is to run multiple validation rules and to aggregate their validation results if it stopes on error the user will need to run validation then fix the error from one of the rules then run it again which is time consuming.
+- The `isValid` value is derived from the error messages form the rules so it can't contradict each other.
+- Invalid rule which does not implement the `ValidationRule` interface fails and `InvalidArgumentException` is thrown
 
 ##### Validation Results
 
