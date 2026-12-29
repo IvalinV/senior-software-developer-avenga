@@ -1,13 +1,27 @@
+# Running the project
+- Requires PHP 8.5 and Composer
+- Installing dependacies: `composer install`
+- Running the integration script: `php src/integration.php`
+- Running tests: `vendor/bin/pest`
+- PHP extenstions: `ctype` and `mbstring`
+
 # Design notes
 
 ### Validation rules interpretation
 
 #### Required metadata fields
+  - Missing required fields are causing validation to fail
   - Fields with empty values(null, '', ' ') are treated as missing and fails validation.
   - Fields with empty values are added in the error message.
 
 ### Max size
   - The content count is measured by counting the characters using **mb_strlen**
+
+### Prohibided Words
+  - Uses strict comparasion with `in_array` to avoid any wrogfully matching strings like: "007", "7"
+  - The rule validates single words only not phrases, hence the name of the **rule** 
+  - Matching is case-insensitive
+  - The split is made on punctuation but does not cover all symbols such as: "$" and "+"
 
 ## Architectural decisions
 
@@ -23,7 +37,10 @@
 
 ##### Validator
 
-- The Validator class get a list of rules in it's contstructor in the validate method it runs the validate method for each provided rule then it combine the validation information provided in one Validation Result instance and returned it.
+- The Validator class get a **TenantRuleProvider** implementing class to which the list of rules is passed in the contstructor in the `validate` method it runs the `validate` method for each provided rule then it combine the validation information provided in one `ValidationResult` instance and returned it.
+- The use **TenenatRuleProvider** provides a level of obstraction, the **Validator** gets the rules and there is no need to know where the rules are coming from which makes it easy to swap it with a database implementation in the future
+- The **isValid** value needs to be the only source of truth that's why it's based on the `errorMessages` array: no messages means the document is valid the oposite means it is not
+- The code does not stop on error since the Validator's job is to run multiple validation rules and to aggregate their validation results if it stopes on error the user will need to run validation then fix the error from one of the rules then run it again which is time consuming
 
 ##### Validation Results
 
@@ -37,8 +54,9 @@
 
 ### Tenants
 
-- TenantRule provider containing a sole method rulesForTenant and takes the tenant ID
-- ArrayTenantRuleProvider which takes an array of rules in the constructor, providing the tenant ID to the method it implements returns the set of rules for it
+- **TenantRuleProvider** is containing a sole method `rulesForTenant` and takes the tenant ID
+- **ArrayTenantRuleProvider** which takes an array of rules in the constructor, providing the tenant ID to the method it implements returns the set of rules for it
+- Unknown tenant means there are no rules defined for it and therefore no rules to validate the document by
 
 ### PHP Version
 

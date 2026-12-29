@@ -24,7 +24,7 @@ class ProhibitedWordsRule implements ValidationRule
         foreach ($content as $word) {
             $word = mb_strtolower($word, 'UTF-8');
 
-            if (in_array($word, $prohibitedWordsLowerCased)) {
+            if (in_array($word, $prohibitedWordsLowerCased, true)) {
                 $errorMessages = ['The document contains prohibited words'];
                 break;
             };
